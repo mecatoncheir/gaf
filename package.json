@@ -1,8 +1,23 @@
 {
   "name": "@mecatoncheir/gaf",
-  "version": "1.0.0",
-  "description": "GAF (Global Assessment of Functioning) scale implementation for psychiatric assessment - Limited version with 12 sample episodes",
+  "version": "2.0.0",
+  "description": "GAF（Global Assessment of Functioning）尺度の点数を計算する JavaScript ライブラリ。12のサンプルエピソードつき（教育・研究・開発用・型定義つき・依存なし）",
   "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "data/",
+    "examples/",
+    "DISCLAIMER.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "example": "node examples/basic-usage.js",
+    "prepublishOnly": "npm test"
+  },
   "keywords": [
     "gaf",
     "global-assessment-functioning",
@@ -17,31 +32,15 @@
   ],
   "author": "Mecatoncheir Project",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mecatoncheir/gaf.git"
+    "url": "git+https://github.com/mecatoncheir/gaf.git"
   },
   "bugs": {
     "url": "https://github.com/mecatoncheir/gaf/issues"
   },
-  "homepage": "https://github.com/mecatoncheir/gaf#readme",
-  "engines": {
-    "node": ">=14.0.0"
-  },
-  "scripts": {
-    "test": "node test/calculator.test.js && node test/episodes.test.js",
-    "example": "node examples/basic-usage.js"
-  },
-  "devDependencies": {
-    "assert": "^2.0.0"
-  },
-  "files": [
-    "index.js",
-    "lib/",
-    "data/",
-    "examples/",
-    "README.md",
-    "LICENSE",
-    "DISCLAIMER.md"
-  ]
+  "homepage": "https://github.com/mecatoncheir/gaf#readme"
 }

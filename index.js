@@ -1,43 +1,36 @@
-// index.js (メインエントリーポイント)
-const { GAFCalculatorLimited } = require('./lib/gaf-calculator-limited');
+'use strict';
+// index.js
+const { GAFCalculator, adjustmentOf } = require('./lib/gaf-calculator');
 const { GAFEpisodeSelector } = require('./lib/episode-selector');
 const { sampleEpisodes } = require('./data/sample-episodes');
+const { version } = require('./package.json');
 
 class MecatoncheirGAF {
+  /**
+   * @param {{episodes?: Array}} options episodes を省くと12のサンプルを使う
+   */
   constructor(options = {}) {
-    this.calculator = new GAFCalculatorLimited();
+    this.calculator = new GAFCalculator();
     this.episodeSelector = new GAFEpisodeSelector(options.episodes);
-    this.version = "1.0.0-limited";
+    this.version = version;
   }
 
-  /**
-   * 利用可能なエピソード一覧取得
-   * @returns {Array} エピソード表示用データ
-   */
+  /** 使えるエピソードの一覧（画面に出す形） */
   getAvailableEpisodes() {
     return this.episodeSelector.getEpisodesForDisplay();
   }
 
-  /**
-   * 階層別エピソード取得
-   * @param {string} tier - 階層名
-   * @returns {Array} 該当エピソード
-   */
+  /** 段ごとのエピソード（例: "50-41"） */
   getEpisodesByTier(tier) {
     return this.episodeSelector.getEpisodesByTier(tier);
   }
 
-  /**
-   * エピソード詳細表示
-   * @param {string} episodeId - エピソードID
-   * @returns {Object} 詳細情報
-   */
+  /** エピソードの詳しい中身。無ければ { error } */
   displayEpisode(episodeId) {
     const episode = this.episodeSelector.getEpisodeById(episodeId);
     if (!episode) {
       return { error: 'エピソードが見つかりません' };
     }
-
     return {
       id: episode.id,
       tier: episode.tier,
@@ -46,38 +39,26 @@ class MecatoncheirGAF {
       description: episode.description,
       baseScore: episode.baseScore,
       severity: episode.severity,
-      adjustment: episode.tierAdjustment.adjustmentValue,
-      adjustmentReason: episode.tierAdjustment.position
+      adjustment: adjustmentOf(episode),
+      adjustmentReason: episode.tierAdjustment ? episode.tierAdjustment.position : 'neutral',
     };
   }
 
-  /**
-   * GAF計算実行（制限版: 1エピソード）
-   * @param {string} episodeId - 選択エピソードID
-   * @returns {Object} 計算結果
-   */
+  /** 1つのエピソードから GAF の点数を出す */
   calculateGAF(episodeId) {
     const episode = this.episodeSelector.getEpisodeById(episodeId);
     if (!episode) {
       throw new Error('指定されたエピソードが見つかりません');
     }
-
     return this.calculator.calculateSingleEpisodeScore(episode);
-  }
-
-  /**
-   * アップグレード情報取得
-   * @returns {Object} アップグレード案内
-   */
-  getUpgradeInfo() {
-    return this.calculator.getUpgradeInfo();
   }
 }
 
-// デモ用エクスポート
-module.exports = { 
+module.exports = {
   MecatoncheirGAF,
-  GAFCalculatorLimited,
+  GAFCalculator,
+  /** @deprecated 2.0.0 から GAFCalculator。同じ物 */
+  GAFCalculatorLimited: GAFCalculator,
   GAFEpisodeSelector,
-  sampleEpisodes
+  sampleEpisodes,
 };
