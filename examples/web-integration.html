@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mecatoncheir GAF - Web Integration Example</title>
+    <style>
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        h2 { color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .episode-card {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #fafafa;
+        }
+        .episode-card:hover {
+            background: #e8f4fd;
+            cursor: pointer;
+        }
+        .episode-card.selected {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .tier { font-weight: bold; color: #e74c3c; }
+        .type { color: #8e44ad; font-size: 0.9em; }
+        .result {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .upgrade-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #2980b9; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Mecatoncheir GAF (制限版)</h1>
+        <p style="text-align: center; color: #7f8c8d;">
+            Global Assessment of Functioning - エピソード選択によるGAF評価
+        </p>
+
+        <h2>📋 エピソード一覧</h2>
+        <div id="episodeList"></div>
+
+        <button id="calculateBtn" onclick="calculateGAF()" disabled>
+            GAF計算実行
+        </button>
+
+        <div id="result" style="display: none;"></div>
+        <div id="upgradeInfo" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Note: In actual web implementation, you would bundle this with webpack/browserify
+        // This example assumes the GAF module is available globally
+        
+        let selectedEpisodeId = null;
+        
+        // Simulate the GAF module for web demo
+        const simulateGAF = {
+            episodes: [
+                {
+                    id: "gaf_sample_001",
+                    tier: "100-91",
+                    type: "functioning",
+                    title: "優秀な社会機能",
+                    description: "広範囲の活動に参加し、多数の長所で他者から求められている",
+                    baseScore: 95,
+                    severity: "none"
+                },
+                {
+                    id: "gaf_sample_006",
+                    tier: "50-41", 
+                    type: "functioning",
+                    title: "重大な機能障害",
+                    description: "仕事や学校、家族関係、判断、思考に粗大な欠陥",
+                    baseScore: 45,
+                    severity: "severe"
+                },
+                {
+                    id: "gaf_sample_010",
+                    tier: "30-21",
+                    type: "symptoms", 
+                    title: "妄想・幻覚の影響",
+                    description: "行動は妄想や幻覚に相当影響されている",
+                    baseScore: 25,
+                    severity: "extreme"
+                }
+            ]
+        };
+
+        function displayEpisodes() {
+            const listDiv = document.getElementById('episodeList');
+            simulateGAF.episodes.forEach(episode => {
+                const card = document.createElement('div');
+                card.className = 'episode-card';
+                card.onclick = () => selectEpisode(episode.id, card);
+                
+                card.innerHTML = `
+                    <div class="tier">[${episode.tier}点] ${episode.title}</div>
+                    <div class="type">${episode.type === 'symptoms' ? '症状' : '機能'}エピソード</div>
+                    <div>${episode.description}</div>
+                    <small>基準点: ${episode.baseScore} / 重症度: ${episode.severity}</small>
+                `;
+                
+                listDiv.appendChild(card);
+            });
+        }
+
+        function selectEpisode(episodeId, cardElement) {
+            // Clear previous selection
+            document.querySelectorAll('.episode-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select current
+            cardElement.classList.add('selected');
+            selectedEpisodeId = episodeId;
+            document.getElementById('calculateBtn').disabled = false;
+        }
+
+        function calculateGAF() {
+            if (!selectedEpisodeId) return;
+            
+            const episode = simulateGAF.episodes.find(ep => ep.id === selectedEpisodeId);
+            
+            // Simulate calculation
+            const result = {
+                episodeTitle: episode.title,
+                baseScore: episode.baseScore,
+                adjustment: episode.id === 'gaf_sample_006' ? 3 : 0,
+                finalScore: episode.baseScore + (episode.id === 'gaf_sample_006' ? 3 : 0),
+                tier: episode.tier,
+                severity: episode.severity,
+                type: episode.type,
+                isLimitedVersion: true,
+                upgradeMessage: "フル機能版では3エピソード選択が可能です"
+            };
+
+            displayResult(result);
+            showUpgradeInfo();
+        }
+
+        function displayResult(result) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <h2>🎯 GAF計算結果</h2>
+                <div class="result">
+                    <strong>${result.episodeTitle}</strong><br>
+                    基準点: ${result.baseScore}点<br>
+                    調整値: ${result.adjustment > 0 ? '+' : ''}${result.adjustment}点<br>
+                    <strong>最終GAF点数: ${result.finalScore}点</strong><br>
+                    階層: ${result.tier}点<br>
+                    重症度: ${result.severity}<br>
+                    タイプ: ${result.type === 'symptoms' ? '症状' : '機能'}エピソード<br>
+                    <em>${result.upgradeMessage}</em>
+                </div>
+            `;
+        }
+
+        function showUpgradeInfo() {
+            const upgradeDiv = document.getElementById('upgradeInfo');
+            upgradeDiv.style.display = 'block';
+            upgradeDiv.innerHTML = `
+                <h2>⬆️ アップグレード情報</h2>
+                <div class="upgrade-info">
+                    <strong>制限版の制約:</strong><br>
+                    • エピソード選択: 1個まで（フル版: 3個）<br>
+                    • エピソードデータ: 12例（フル版: 200例）<br>
+                    • 機能: 基本計算のみ（フル版: 詳細分析・レポート）<br><br>
+                    <strong>アップグレード方法:</strong> MecatoncheirプラットフォームでAPI機能を有効化
+                </div>
+            `;
+        }
+
+        // Initialize
+        displayEpisodes();
+    </script>
+</body>
+</html>
